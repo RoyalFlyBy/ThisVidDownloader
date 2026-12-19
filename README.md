@@ -2,13 +2,9 @@
 
 Downloads from ThisVid. Built on [go-thisvid](https://github.com/RoyalFlyBy/go-thisvid) and [go-downloader](https://github.com/BRUHItsABunny/go-downloader).
 
-```
-go build ./cmd/thisvid_downloader
-# or cross-compile everything into dist/:
-_resources/scripts/build.sh
-```
+## Install
 
-`go-thisvid` and `go-downloader` are private modules, so set `GOPRIVATE=github.com/RoyalFlyBy/*,github.com/BRUHItsABunny/go-downloader` and have git credentials before building.
+Download the binary for your system from the [latest release](https://github.com/RoyalFlyBy/ThisVidDownloader/releases). An installed copy can update itself with `thisvid_downloader update`.
 
 | To | Run |
 |---|---|
