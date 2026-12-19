@@ -1,8 +1,9 @@
-_bin/*
-!_bin/main.go
+dist/
+*.exe
 *.log
+*.part.*
+*.state
 .env
 .cookies
-*.part*
-*.version_check
+release.key
 .idea/

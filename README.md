@@ -1,84 +1,80 @@
 # ThisVidDownloader
-A bunny-style ThisVid downloader built on [go-thisvid](https://github.com/RoyalFlyBy/go-thisvid).
 
-It resolves a video page through the player's license wrapper, asks the CDN for the file size with a one-byte range, then downloads the stream with ranged, resumable threads.
+Downloads from ThisVid. Built on [go-thisvid](https://github.com/RoyalFlyBy/go-thisvid) and [go-downloader](https://github.com/BRUHItsABunny/go-downloader).
 
-## Install
-`go-thisvid` and `go-browser-util` are private modules, so set `GOPRIVATE=github.com/RoyalFlyBy/*` and have git credentials before building.
-
-```sh
-git clone https://github.com/RoyalFlyBy/ThisVidDownloader && cd ThisVidDownloader
-go build -o thisvid_downloader ./_bin
-# or cross-compile everything into _bin/:
+```
+go build ./cmd/thisvid_downloader
+# or cross-compile everything into dist/:
 _resources/scripts/build.sh
 ```
 
-Release binaries are attached to each [release](https://github.com/RoyalFlyBy/ThisVidDownloader/releases).
+`go-thisvid` and `go-downloader` are private modules, so set `GOPRIVATE=github.com/RoyalFlyBy/*,github.com/BRUHItsABunny/go-downloader` and have git credentials before building.
 
-## Usage
+| To | Run |
+|---|---|
+| Download a video | `thisvid_downloader <url, path or slug>` |
+| Download a list, one per line | `thisvid_downloader --list urls.txt` |
+| Download the 10 newest public videos of a member | `thisvid_downloader --member <url or id> --amount 10` |
+| Download 25 videos of a playlist, skipping 5 | `thisvid_downloader --playlist <url or id> --amount 25 --offset 5` |
+| Pick a quality | `--quality uhd`, `--quality hd` or `--quality sd` (or a list like `uhd,hd`) |
+| See the streams of a video | `--list_formats` |
+| Choose the names | `--namefmt "{uploader}/{title} [{id}]"` |
+| Download faster | `--threads 4` |
+| Use it from another program | `--progress json` |
 
-Download a single video (page URL, `/videos/<slug>/` path or bare slug):
-```sh
-thisvid_downloader --video="https://thisvid.com/videos/example/"
-```
+`--help` has everything. An input that starts with a dash goes after `--`.
 
-Download one video from a playlist:
-```sh
-thisvid_downloader --video="https://thisvid.com/playlist/123456/video/example/"
-```
+## Flags
 
-Download every video in a text file (one URL/slug per line, `#` comments allowed):
-```sh
-thisvid_downloader --list="./urls.txt"
-```
+Besides the site's own flags below, the base provides `--output`, `--namefmt`, `--threads`, `--segment_threads`, `--retries`, `--amount`, `--offset`, `--proxy`, `--timeout`, `--cutoff`, `--progress`, `--debug`, `--ffmpeg_path`, `--ip_check`, `--list_formats`, `--update_check` and `--version`. Run `--help` for their defaults.
 
-Download the 10 newest public videos of a member (URL or numeric id):
-```sh
-thisvid_downloader --member="https://thisvid.com/members/123456/" --amount=10
-```
+Site flags:
 
-Download 25 videos from a playlist, skipping the first 5:
-```sh
-thisvid_downloader --playlist="https://thisvid.com/playlist/123456/video/example/" --amount=25 --offset=5
-```
+| Flag | Meaning |
+|---|---|
+| `--video` | video page URL, `/videos/<slug>/` path or bare slug |
+| `--list` | text file with one video URL/slug per line (`#` comments allowed) |
+| `--member` | member profile URL or numeric id (public videos, newest first) |
+| `--playlist` | playlist URL or numeric id |
+| `--quality` | `uhd`, `hd` or `sd`, best first as `uhd,hd`; default is the best stream |
+| `--pid` | prepend `[<id>] ` to file names |
+| `--cookies` | raw Cookie header for private (friends-only) videos |
 
-Files are named `<uploader> - <title><ext>`. A file that already has the expected size is skipped; partial downloads resume from their `.partN` files (or from the target itself with `--threads=1`).
+Compared with the earlier version of this downloader, `--quality` now takes a quality name instead of a stream index, and `--threads` defaults to 1 like every other go-downloader program (pass `--threads 4` to match the old default).
 
-### Flags
-| Flag | Default | Meaning |
-|---|---|---|
-| `--video` | | video page URL, path or slug |
-| `--list` | | text file with one video URL/slug per line |
-| `--member` | | member profile URL or numeric id (public videos, newest first) |
-| `--playlist` | | playlist URL or numeric id |
-| `--output` | `.` | download directory |
-| `--threads` | `4` | simultaneous ranged threads (1..12) |
-| `--quality` | `-1` | stream index in the player's list; `-1` picks the best (UHD > HD > first) |
-| `--amount` | `20` | videos to download from `--member` / `--playlist` |
-| `--offset` | `0` | videos to skip in `--member` / `--playlist` |
-| `--pid` | `false` | prepend `[<id>] ` to filenames |
-| `--cookies` | | raw Cookie header for friends-only videos |
-| `--proxy` | | proxy URL, e.g. `http://127.0.0.1:8888` or `socks5://127.0.0.1:9050` |
-| `--debug` | `false` | debug logs in `thisvid_downloader.log` |
-| `--version` | `false` | print version information |
+### File names
 
-The first target flag wins, in the order listed above.
+The default is `<uploader> - <title><ext>`, falling back to the slug when the page has no title. `--namefmt` can use `{id}`, `{title}`, `{now}`, `{index}`, `{uploader}` and `{quality}`; a slash makes a folder. The extension is added.
 
 ### Private (friends-only) videos
-A private page has metadata but no player unless the session is allowed to watch it. Log in to the site, copy the request's Cookie header, and pass it:
+
+A private page has metadata but no player unless the session is allowed to watch it. Log in to the site, copy the request's Cookie header from your browser and pass it:
+
 ```sh
 thisvid_downloader --video="..." --cookies="PHPSESSID=...; kt_tcookie=1"
 ```
-A private item in a `--member` or `--playlist` run is reported and skipped.
 
-## Features
-* Single videos, list files, member public-video pages and playlists.
-* Paged collections with `--amount` / `--offset`.
-* Ranged, multi-threaded, resumable downloads with a live progress display.
-* Best-quality stream by default, with `--quality` to pick another.
-* Browser headers from [go-browser-util](https://github.com/RoyalFlyBy/go-browser-util).
-* Proxy support and a version/update hint.
+A private item in a `--member` or `--playlist` run is reported as failed and the rest of the collection still downloads.
+
+## Development
+
+```sh
+gofmt -w .
+go vet ./...
+go test ./...
+go run ./cmd/thisvid_downloader --help
+go run ./cmd/thisvid_downloader version --update_check=false
+```
+
+Tests use a fake library and a local HTTP server, so they need no network. Only a run against the real site shows whether ThisVid still works as the client library expects.
+
+The repo ships linting and vulnerability checks in `.golangci.yml` and `.github/workflows/checks.yml`. To run them as git hooks in a clone, enable them once (they need `golangci-lint` v2 and `govulncheck` on `PATH`):
+
+```sh
+git config core.hooksPath .githooks
+```
 
 ## Known bugs
-* Stream URLs are signed and expire; a very long paused download may need to be restarted to get fresh URLs (the partial `.partN` files resume).
+
+* Stream URLs are signed and expire; a very long paused download may need to be restarted to get fresh URLs. Partial files resume.
 * A private video with no stream is skipped in collections, so `--amount=N` can yield fewer files.
