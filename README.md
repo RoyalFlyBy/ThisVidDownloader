@@ -21,6 +21,7 @@ _resources/scripts/build.sh
 | Choose the names | `--namefmt "{uploader}/{title} [{id}]"` |
 | Download faster | `--threads 4` |
 | Use it from another program | `--progress json` |
+| Get the latest version | `thisvid_downloader update`, or `update --check` to only look |
 
 `--help` has everything. An input that starts with a dash goes after `--`.
 
