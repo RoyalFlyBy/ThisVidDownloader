@@ -12,11 +12,16 @@ on:
 permissions:
   contents: read
 
+env:
+  GOPRIVATE: github.com/RoyalFlyBy/*,github.com/BRUHItsABunny/go-downloader
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Allow private modules
+        run: git config --global url."https://oauth:${{ secrets.GIT_AUTH }}@github.com/".insteadOf "https://github.com/"
       - uses: actions/setup-go@v7
         with:
           go-version: stable
@@ -28,6 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Allow private modules
+        run: git config --global url."https://oauth:${{ secrets.GIT_AUTH }}@github.com/".insteadOf "https://github.com/"
       # The newest Go release, so that standard library findings are ones a user of this
       # code can't avoid by updating Go.
       - uses: actions/setup-go@v7
